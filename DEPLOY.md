@@ -31,7 +31,10 @@ openssl rand -hex 32
 1. https://render.com 가입 (GitHub 로그인 가능)
 2. Dashboard → **New +** → **Blueprint**
 3. 좌측에서 GitHub repo `counsellor` 선택
-4. Render가 `backend/render.yaml`을 자동 감지 → "Apply" 클릭
+4. Render가 레포 루트의 `render.yaml`을 자동 감지 → "Apply" 클릭
+
+> ⚠️ Render Blueprint는 `render.yaml`이 반드시 **레포 루트**에 있어야 합니다.
+> 안에서 `rootDir: backend`로 백엔드 코드 위치를 지정합니다.
 
 자동 생성되는 것:
 - `counsellor-backend` (web service, free tier)
