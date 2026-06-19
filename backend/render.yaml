@@ -1,0 +1,53 @@
+# Render Blueprint — counsellor 백엔드 + PostgreSQL.
+# 사용법:
+#   1) GitHub에 repo push
+#   2) https://render.com/blueprints → "New Blueprint" → repo 연결
+#   3) Render가 본 파일을 읽어 자동 배포
+#
+# 배포 후 환경변수 dashboard에서 추가 (시크릿 값):
+#   COUNSELLOR_JWT_SECRET   = openssl rand -hex 32
+#   COUNSELLOR_CORS_ORIGINS = https://<your-frontend>.vercel.app
+#   (선택) OPENAI_API_KEY, COUNSELLOR_HCX_API_KEY
+
+services:
+  - type: web
+    name: counsellor-backend
+    runtime: python
+    rootDir: backend
+    plan: free  # 또는 starter ($7/월, sleep 없음)
+    buildCommand: pip install -e ".[pg]"
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 2
+    envVars:
+      - key: COUNSELLOR_DB_URL
+        fromDatabase:
+          name: counsellor-db
+          property: connectionString
+      - key: COUNSELLOR_COOKIE_SECURE
+        value: "1"
+      - key: COUNSELLOR_COOKIE_SAMESITE
+        value: "none"   # 크로스도메인 (frontend=vercel, backend=render)
+      - key: COUNSELLOR_CSRF_STRICT
+        value: "1"
+      - key: COUNSELLOR_AUTH_STRICT
+        value: "1"
+      - key: COUNSELLOR_LLM_PROVIDER
+        value: "mock"   # OPENAI_API_KEY 추가 후 "openai"로 변경
+      - key: COUNSELLOR_EMBEDDER
+        value: "hash"
+      - key: COUNSELLOR_L2_ENABLED
+        value: "1"
+      - key: COUNSELLOR_DISABLE_SCHEDULER
+        value: "0"
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      # dashboard에서 추가할 시크릿:
+      - key: COUNSELLOR_JWT_SECRET
+        sync: false   # dashboard에서 직접 입력 (절대 git에 push 금지)
+      - key: COUNSELLOR_CORS_ORIGINS
+        sync: false
+
+databases:
+  - name: counsellor-db
+    plan: free        # 무료 PostgreSQL (90일 후 삭제 — 데모 용도)
+    databaseName: counsellor
+    user: counsellor
